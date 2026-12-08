@@ -14,6 +14,8 @@ export const WEAPONS = {
   grenade: { name: 'Granate', icon: 'grenade', throw: true, dmg: 0, rate: 0.9, price: 900, ammoPrice: 600, ammoPack: 5 },
   // 4.24: Boombox – keine Waffe, sondern Radio auf der Schulter (Feuern = an/aus, R = Sender)
   boombox: { name: 'Boombox', icon: 'boombox', tool: true, dmg: 0, rate: 0.35 },
+  // 4.35: Schneebälle (nur im Winter, unbegrenzt, kein Schaden)
+  snowball: { name: 'Schneeball', icon: 'snowball', tool: true, snow: true, dmg: 0, rate: 0.45, hidden: true },
   mg: { name: 'Bord-MG', icon: 'rifle', dmg: 24, rate: 0.085, spread: 0.022, range: 150, hidden: true },
 };
 export const WEAPON_ORDER = ['fists', 'pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'grenade', 'boombox'];

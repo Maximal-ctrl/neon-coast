@@ -32,6 +32,7 @@ THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
   gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
 #endif`;
 
+const _COLD = new THREE.Color(0xdfe8ff), _SNOWG = new THREE.Color(0xc8d2dc);
 const SKY_VERT = /* glsl */`
 varying vec3 vDir;
 void main(){
@@ -264,7 +265,7 @@ export class Environment {
       this.cubeEvery = quality === 'high' ? 2 : 5;
     }
     // Wetter
-    this.rain = 0; this.wet = 0; this.raining = false; this.weatherT = 240 + Math.random() * 300;
+    this.rain = 0; this.snow = 0; this.snowMode = false; this.wet = 0; this.raining = false; this.weatherT = 240 + Math.random() * 300;
     const RN = this.rainN = quality === 'low' ? 500 : 1100;
     this.rainPos = new Float32Array(RN * 6); this.rainSeed = new Float32Array(RN * 3);
     for (let i = 0; i < RN * 3; i++) this.rainSeed[i] = Math.random();
@@ -279,9 +280,17 @@ export class Environment {
   setRain(on, dur = 150) { this.raining = on; this.weatherT = dur; }
   updateWeather(dt) {
     this.weatherT -= dt;
-    if (this.weatherT <= 0) { this.raining = !this.raining && Math.random() < 0.6; this.weatherT = this.raining ? 90 + Math.random() * 110 : 300 + Math.random() * 420; }
-    this.rain += ((this.raining ? 1 : 0) - this.rain) * Math.min(1, dt * 0.35);
-    if (this.rain > 0.25) this.wet = Math.min(1, this.wet + dt * 0.12); else this.wet = Math.max(0, this.wet - dt / 140);
+    if (this.weatherT <= 0) {
+      if (this.snowMode) { this.raining = !this.raining && Math.random() < 0.7; this.weatherT = this.raining ? 140 + Math.random() * 160 : 220 + Math.random() * 300; }
+      else { this.raining = !this.raining && Math.random() < 0.6; this.weatherT = this.raining ? 90 + Math.random() * 110 : 300 + Math.random() * 420; }
+    }
+    // 4.35: im Winter fällt Schnee statt Regen
+    const sn = this.snowMode;
+    this.rain += ((this.raining && !sn ? 1 : 0) - this.rain) * Math.min(1, dt * 0.35);
+    this.snow += ((this.raining && sn ? 1 : 0) - this.snow) * Math.min(1, dt * 0.2);
+    if (this.rain > 0.25) this.wet = Math.min(1, this.wet + dt * 0.12);
+    else if (this.snow > 0.3) this.wet = Math.min(0.55, this.wet + dt * 0.03); // Schneematsch
+    else this.wet = Math.max(sn ? 0.18 : 0, this.wet - dt / 140);
     const show = this.rain > 0.02 && !G.interior;
     this.rainMesh.visible = show;
     if (!show) return;
@@ -355,6 +364,7 @@ export class Environment {
   }
 
   setFogRange(near, far) {
+    this.fogBase = [near, far];
     this.scene.fog.near = near; this.scene.fog.far = far;
     this.waterUniforms.fogNear.value = near; this.waterUniforms.fogFar.value = far;
   }
@@ -362,6 +372,7 @@ export class Environment {
   update(dt, hour, focus) {
     const u = this.skyUniforms;
     u.time.value += dt;
+    const ov = Math.max(this.rain, this.snow * 0.8); // Bewölkung (Regen oder Schnee)
     this.waterUniforms.time.value += dt;
     // Sonnenstand: Aufgang 6 Uhr (Osten, +x), Untergang 18 Uhr (Westen)
     const a = ((hour - 5.5) / 15) * Math.PI;
@@ -386,16 +397,16 @@ export class Environment {
       const phiSun = Math.atan2(this.sunDir.z, this.sunDir.x), phiMoon = Math.atan2(-this.sunDir.z + 0.3, -this.sunDir.x);
       u.rotSky.value.set((S.day.sunU - 0.5) * Math.PI * 2 - phiSun, (S.dusk.sunU - 0.5) * Math.PI * 2 - phiSun, (S.night.sunU - 0.5) * Math.PI * 2 - phiMoon);
       const gain = 1.35 * wd + 1.05 * wk + 0.11 * wn;
-      u.skyGain.value = gain * (1 - 0.5 * this.rain);
+      u.skyGain.value = gain * (1 - 0.5 * ov);
       const hc = new THREE.Color(0, 0, 0), zc = new THREE.Color(0, 0, 0);
       [wd, wk, wn].forEach((w, i) => { hc.add(S.hor[i].clone().multiplyScalar(w * gain)); zc.add(S.zen[i].clone().multiplyScalar(w * gain)); });
       if (wk > 0.05) hc.lerp(u.sunColor.value.clone().multiplyScalar(0.8), wk * 0.25);
-      hc.multiplyScalar(1 - 0.45 * this.rain); zc.multiplyScalar(1 - 0.5 * this.rain);
+      hc.multiplyScalar(1 - 0.45 * ov); zc.multiplyScalar(1 - 0.5 * ov);
       u.horizon.value.copy(hc); u.zenith.value.copy(zc);
     }
     // bedeckter Himmel: Farben entsättigen
-    u.overcast.value = this.rain;
-    if (this.rain > 0.01) for (const c of [u.horizon.value, u.zenith.value]) { const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; c.lerp(new THREE.Color(l * 0.95, l, l * 1.07), this.rain * 0.85); }
+    u.overcast.value = ov;
+    if (ov > 0.01) for (const c of [u.horizon.value, u.zenith.value]) { const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; c.lerp(new THREE.Color(l * 0.95, l, l * 1.07), ov * 0.85); }
 
     // Sonne oder Mond als gerichtetes Licht
     const sunUp = e > -3;
@@ -403,8 +414,18 @@ export class Environment {
     this.sun.color.copy(u.sunColor.value);
     if (!sunUp) this.sun.color.setHex(0x8fa6ff);
     const sunI = sunUp ? lerp(0.6, 3.7, smoothstep(-3, 25, e)) : 0.7;
-    this.sun.intensity = sunI * (1 - 0.65 * this.rain);
+    this.sun.intensity = sunI * (1 - 0.65 * ov);
     this.hemi.intensity = lerp(0.85, 1.25, this.night);
+    if (this.snowMode) {
+      // Winterlicht: kühlere Sonne, Schnee hellt den Boden auf, Schneefall verkürzt die Sicht
+      if (sunUp) this.sun.color.lerp(_COLD, 0.2);
+      this.hemi.groundColor.lerp(_SNOWG, 0.35 * (G.winterSnow ? G.winterSnow.value : 0.5) * (1 - this.night * 0.7));
+      if (this.fogBase) {
+        const k = 1 - 0.5 * this.snow;
+        this.scene.fog.near = this.fogBase[0] * k; this.scene.fog.far = this.fogBase[1] * (1 - 0.42 * this.snow);
+        this.waterUniforms.fogNear.value = this.scene.fog.near; this.waterUniforms.fogFar.value = this.scene.fog.far;
+      }
+    }
     // Schattenkamera folgt dem Fokus (mit Texel-Snapping)
     const fx = focus.x, fz = focus.z;
     const snap = this.shadowSize ? (this.sun.shadow.camera.right * 2) / this.shadowSize : 1;

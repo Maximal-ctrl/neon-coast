@@ -41,6 +41,7 @@ import { CameraRig } from './camera.js';
 import { Input } from './input.js';
 import { AudioSys, STATIONS } from './audio.js';
 import { HUD, ICONS } from './hud.js';
+import { Winter, isWinter } from './winter.js';
 import { WeaponWheel } from './wheel.js';
 import { RandomEvents } from './events.js';
 import { Dealer } from './dealer.js';
@@ -120,6 +121,7 @@ async function boot() {
   setLoad(0.03, 'Port Solera wird erbaut …');
   env.setFogRange(q === 'low' ? 140 : 180, q === 'low' ? 520 : q === 'medium' ? 820 : 1050);
   await world.build(setLoad);
+  if (isWinter()) G.winterFx = new Winter(scene, world, env); // 4.35: Winter-Update
 
   camera.layers.enable(1);
   G.crowd = new CrowdRenderer(scene, 180);
@@ -216,7 +218,7 @@ function prepareWorld(d) {
   const P = G.player;
   for (const v of [...G.vehicles]) v.remove();
   for (const p of [...G.peds.list]) G.peds.remove(p);
-  P.contacts = new Set(); P.name = 'Leo'; P.inventory = {}; P.garage = []; P.boats = []; P.planes = []; P.wmods = {}; P.props = []; P.clip = {}; P.reloadT = 0; P.casinoStats = null;
+  P.contacts = new Set(); P.name = 'Leo'; P.inventory = {}; P.garage = []; P.boats = []; P.planes = []; P.wmods = {}; P.props = []; P.clip = {}; P.reloadT = 0; P.casinoStats = null; P.gifts = [];
   G.missions.done = new Set(); G.missions.rewards = new Set();
   if (d) Save.apply(d);
   else { P.money = 250; G.timeOfDay = 16.5; G.applyLook(DEFAULT_LOOK); }
@@ -247,6 +249,7 @@ function prepareWorld(d) {
   const car = G.vm.spawn(d && G.missions.done.has('m2') ? 'zephyra' : 'kiwi', sc.x, sc.z, sc.h, d && G.missions.done.has('m2') ? 0xe63946 : 0x4ecdc4);
   if (car) { car.parked = true; car.ownedByPlayer = true; P.lastVehicle = car; }
   for (let i = 0; i < 10; i++) G.traffic.spawnCar(sc.x, sc.z, 60, 200);
+  if (G.winterFx) G.winterFx.spawnGifts();
   G.interiors.enter('home');
 }
 
@@ -458,6 +461,7 @@ function settingsHTML() {
   <div class="row"><label>Kamera-Empfindlichkeit</label><input id="set-sens" type="range" min="0.3" max="2.5" step="0.05" value="${s.sensitivity}"></div>
   <div class="row"><label>Y-Achse umkehren</label><input id="set-inv" type="checkbox" ${s.invertY ? 'checked' : ''}></div>
   <div class="row"><label>FPS anzeigen</label><input id="set-fps" type="checkbox" ${s.showFps ? 'checked' : ''}></div>
+  <div class="row"><label>❄️ Winter</label><select id="set-win"><option value="auto" ${(s.winter || 'auto') === 'auto' ? 'selected' : ''}>Automatisch (Dez – Feb)</option><option value="on" ${s.winter === 'on' ? 'selected' : ''}>Immer an</option><option value="off" ${s.winter === 'off' ? 'selected' : ''}>Aus</option></select></div>
   <div class="row"><label>Touch-Tasten (iPad)</label><button class="mbtn small" id="set-tb">Tasten anordnen …</button></div>
   <div class="row"><label>🌐 Language / Sprache</label><select id="set-lang"><option value="en" ${LANG === 'en' ? 'selected' : ''}>English</option><option value="de" ${LANG === 'de' ? 'selected' : ''}>Deutsch</option></select></div>`;
 }
@@ -471,6 +475,15 @@ function bindSettings() {
   $('set-fps').onchange = (e) => { s.showFps = e.target.checked; Save.writeSettings(); };
   $('set-lang').onchange = (e) => switchLanguage(e.target.value);
   $('set-tb').onclick = () => { closePanel(); if (phoneOpen) closePhone(); $('pause').classList.add('hidden'); G.state = 'menu'; editTouchLayout(); };
+  $('set-win').onchange = (e) => {
+    s.winter = e.target.value; Save.writeSettings();
+    if (isWinter() !== !!G.winterFx) {
+      openPanel('Winter', 'Der Winter wird nach einem Neustart umgestellt. Dein Spiel wird vorher gespeichert.', [
+        ['Jetzt neu starten', () => { if (G.state !== 'title') Save.write(); location.reload(); }, 'primary'],
+        ['Später', closePanel],
+      ]);
+    }
+  };
   $('set-q').onchange = (e) => {
     s.quality = e.target.value; Save.writeSettings();
     if (s.quality !== q0) {
@@ -1091,6 +1104,7 @@ function update(now, step, I) {
     G.world.update(step);
     G.effects.update(step);
     G.world.env.update(step, G.timeOfDay, G.camera.position);
+    if (G.winterFx) G.winterFx.update(step);
     G.audio.update(step);
   } else if (G.state === 'playing') {
     if (I.pressed('pause')) { setPaused(true); }
@@ -1126,6 +1140,7 @@ function update(now, step, I) {
     G.cam.update(step);
     const P = G.player;
     if (G._subLast) G.world.env.update(G._frameDt, G.timeOfDay, P.inCar ? P.vehicle : P);
+    if (G.winterFx) G.winterFx.update(step);
     if (G._subLast) { G.audio.update(G._frameDt); G.hud.update(G._frameDt); }
     skids();
   } else if (G.state === 'creator') {
@@ -1135,9 +1150,10 @@ function update(now, step, I) {
     G.cam.update(step);
     G.world.update(step);
     G.world.env.update(step, G.timeOfDay, P);
+    if (G.winterFx) G.winterFx.update(step);
     G.audio.update(step);
   } else if (G.state === 'paused' || G.state === 'menu') {
-    if (G.menuCam && G.state === 'menu') { G.menuCam(step); G.world.update(step); G.world.env.update(step, G.timeOfDay, G.camera.position); }
+    if (G.menuCam && G.state === 'menu') { G.menuCam(step); G.world.update(step); G.world.env.update(step, G.timeOfDay, G.camera.position); if (G.winterFx) G.winterFx.update(step); }
     if (I.pressed('pause') && G.state === 'paused') setPaused(false);
     if (phoneOpen && (I.pressed('phone') || I.pressed('pause'))) closePhone();
     if (phoneOpen && G.audio.preview) G.audio.update(step);
@@ -1190,7 +1206,7 @@ function autoQuality(dt) {
 
 // PWA: Service Worker
 // Versionsnummer: kleines Update -> 1.01, 1.02 …; großes Update -> 2.0, danach 2.01 …
-export const GAME_VERSION = 'Beta 4.34';
+export const GAME_VERSION = 'Beta 4.35';
 document.getElementById('ver').textContent = 'VERSION ' + GAME_VERSION;
 G.version = GAME_VERSION;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

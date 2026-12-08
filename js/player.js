@@ -222,7 +222,7 @@ export class Player {
       if (v && (!swim || v.T.boat)) this.startEnter(v);
     }
     if (I.pressed('weapon')) this.nextWeapon();
-    if (I.pressed('radio') || I.pressed('reload')) { if (WEAPONS[this.weapon].tool) { this.boomOn = true; G.audio.nextStation(); G.hud.weapon(); } else this.startReload(); }
+    if (I.pressed('radio') || I.pressed('reload')) { if (this.weapon === 'boombox') { this.boomOn = true; G.audio.nextStation(); G.hud.weapon(); } else this.startReload(); }
     // Feuern
     if (I.held('fire') && this.fireT <= 0 && !swim && !this.useItem) this.fire();
     // Animation
@@ -332,6 +332,20 @@ export class Player {
 
   fire() {
     const w = WEAPONS[this.weapon];
+    if (w.snow && G.winterFx) { // 4.35: Schneeball werfen
+      this.fireT = w.rate; this.anim.punch = 1;
+      const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
+      const ox = this.x + fx * 0.5, oy = this.y + 1.7, oz = this.z + fz * 0.5;
+      let vx, vy, vz;
+      if (!G.isTouch) { const d = G.cam.dir; vx = d.x * 21; vz = d.z * 21; vy = d.y * 21 + 3.5; this.yaw = Math.atan2(d.x, d.z); }
+      else {
+        const t = this.target || this.findTarget();
+        if (t) { const dx = t.x - this.x, dz = t.z - this.z, dd = Math.hypot(dx, dz) || 1, sp = Math.min(26, Math.sqrt(dd * 7.5) + 4); vx = dx / dd * sp; vz = dz / dd * sp; vy = sp * 0.38; this.yaw = Math.atan2(dx, dz); }
+        else { vx = fx * 18; vz = fz * 18; vy = 5; }
+      }
+      G.winterFx.throwBall(ox, oy, oz, vx, vy, vz);
+      return;
+    }
     if (w.tool) { // Boombox an/aus
       if (G.input.pressed('fire')) { this.boomOn = !this.boomOn; G.audio.click(); G.hud.weapon(); if (this.boomOn && G.audio.ready) G.hud.radioShow(G.audio.station, G.audio.radio ? G.audio.radio.track(G.audio.station) : null); }
       this.fireT = w.rate; return;

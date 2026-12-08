@@ -2405,7 +2405,7 @@ export class World {
 
     // Umgefahrene Laternen & Ampeln
     const zero = this._zero || (this._zero = new THREE.Matrix4().makeScale(0, 0, 0));
-    if (this.animatePoles(this.lamps, [this.lampIM, this.lampGlowIM], dt, (i) => {
+    if (this.animatePoles(this.lamps, this.lampDeco ? [this.lampIM, this.lampGlowIM, this.lampDeco] : [this.lampIM, this.lampGlowIM], dt, (i) => {
       const L = this.lamps[i], mm = new THREE.Matrix4().compose(new THREE.Vector3(L.x, L.y, L.z), new THREE.Quaternion().setFromAxisAngle(THREE.Object3D.DEFAULT_UP, L.yaw), new THREE.Vector3(1, 1, 1));
       this.poolIM.setMatrixAt(i, mm);
     })) {

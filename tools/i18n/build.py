@@ -115,6 +115,19 @@ EXTRA.update({
     'Weniger Ruckler (Shader)': 'Fewer stutters (shaders)', 'Glattere Bergstraßen': 'Smoother mountain roads', 'Ortsränder ohne Kanten': 'Town edges without ledges', 'Schnelleres HUD': 'Faster HUD', 'Bugfixes': 'Bug fixes',
     'Radio-Update': 'Radio update', 'Tung Tung Radio: 12 Songs': 'Tung Tung Radio: 12 songs', 'Moderatorin Sarah': 'Host Sarah',
     'Weiche Übergänge': 'Smooth transitions', 'Einheitliche Lautstärke': 'Even volume', 'Keine Wiederholungen': 'No repeats',
+    # 4.35 Winter-Update
+    'Winter-Update': 'Winter update', 'Schneefall & Schneedecke': 'Snowfall & snow cover', 'Verschneite Berge': 'Snowy mountains',
+    'Weihnachtsbaum auf der Plaza': 'Christmas tree on the plaza', 'Neon-Sterne an den Laternen': 'Neon stars on the street lamps',
+    'Schneemänner': 'Snowmen', '24 Geschenke finden': 'Find 24 presents', 'Schneebälle': 'Snowballs', 'Glatte Straßen': 'Slippery roads', '3 neue Erfolge': '3 new achievements',
+    'Schneeball': 'Snowball', 'Unbegrenzt – nur zum Spaß': 'Unlimited – just for fun', 'Geschenk': 'Present',
+    'GESCHENK {0}/{1}': 'PRESENT {0}/{1}', '🎁 GESCHENK {0}/{1}': '🎁 PRESENT {0}/{1}', 'Alle gefunden! Bonus +$25.000': 'All found! Bonus +$25,000',
+    '❄️ WINTER IN PORT SOLERA': '❄️ WINTER IN PORT SOLERA', '{0} Geschenke sind in der Stadt versteckt': '{0} presents are hidden around the city', 'Frohe Feiertage!': 'Happy holidays!',
+    'Weihnachtsmann': 'Santa Claus', 'Finde alle 24 Geschenke im Winter.': 'Find all 24 presents in winter.',
+    'Schneeballschlacht': 'Snowball fight', 'Triff 10 Passanten mit Schneebällen.': 'Hit 10 pedestrians with snowballs.',
+    'Schneemann-Schreck': 'Snowman wrecker', 'Fahr 5 Schneemänner um.': 'Run over 5 snowmen.',
+    '❄️ Winter': '❄️ Winter', 'Automatisch (Dez – Feb)': 'Automatic (Dec – Feb)', 'Immer an': 'Always on', 'Aus': 'Off', 'Winter': 'Winter',
+    'Der Winter wird nach einem Neustart umgestellt. Dein Spiel wird vorher gespeichert.': 'Winter mode changes after a restart. Your game will be saved first.',
+    'Schneefall, minus zwei Grad, fahrt vorsichtig': 'snowfall, minus two degrees, drive carefully', 'klirrend kalt, null Grad, glitzernder Schnee': 'freezing cold, zero degrees, glittering snow',
 })
 en.update(EXTRA)
 import html as _h

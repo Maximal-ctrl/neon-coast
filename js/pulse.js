@@ -210,7 +210,7 @@ export class PulseRadio {
       } else if (window.speechSynthesis) {
         const S = window.speechSynthesis;
         const h = Math.floor(G.timeOfDay), mn = Math.floor((G.timeOfDay % 1) * 60);
-        const weather = G.world.env.night > 0.5 ? 'klare Nacht, warm, leichte Brise vom Meer' : 'Sonne, neunundzwanzig Grad, kaum Wolken';
+        const weather = G.winter ? (G.world.env.snow > 0.3 ? 'Schneefall, minus zwei Grad, fahrt vorsichtig' : 'klirrend kalt, null Grad, glitzernder Schnee') : G.world.env.night > 0.5 ? 'klare Nacht, warm, leichte Brise vom Meer' : 'Sonne, neunundzwanzig Grad, kaum Wolken';
         const by = isEN ? ' by ' : ' von ';
         const line = (isEN ? LINES_EN : LINES)[Math.floor(Math.random() * LINES.length)]
           .replace('{time}', isEN ? `${h}:${String(mn).padStart(2, '0')}` : `${h} Uhr ${mn ? mn : ''}`).replace('{last}', last.name + by + last.artist).replace('{next}', next.name + by + next.artist).replace('{weather}', tr(weather));

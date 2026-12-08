@@ -82,7 +82,7 @@ export class Vehicle {
       if (thr === 0 && brk === 0) vf -= Math.sign(vf) * Math.min(Math.abs(vf), (0.45 + Math.abs(vf) * 0.035) * dt); // rollen lassen
       const capTop = top * (this.pitch < -0.03 ? 1.3 : 1) * (this.nitro && this.nitro.on ? 1.45 : 1); // bergab bzw. mit Nitro darf er schneller werden
       if (vf > capTop) vf = damp(vf, capTop, 2, dt);
-      let grip = T.grip * 0.78 * (sand ? 0.65 : 1);
+      let grip = T.grip * 0.78 * (sand ? 0.65 : 1) * (G.winter && this.driver === 'player' ? G.iceGrip - (this.y > 150 ? 0.06 : 0) : 1); // 4.35: Schnee macht glatt
       if (inp.handbrake) {
         grip *= 0.16 / (T.drift || 1);
         vf -= Math.sign(vf) * Math.min(Math.abs(vf), 5 * dt);
@@ -318,6 +318,7 @@ export class VehicleManager {
         if (v.y > c.y1 || !c.alive) continue;
         const r = circleVsVeh(c.x, c.z, c.r, v);
         if (!r) continue;
+        if (c.kind === 'snowman' && v.speed > 2 && c.onHit) { c.onHit(v); v.vx *= 0.95; v.vz *= 0.95; continue; }
         if ((c.kind === 'lamp' || c.kind === 'signal') && v.speed > 5) {
           if (W.knockPole(c, v.vx, v.vz)) {
             v.vx *= 0.85; v.vz *= 0.85;

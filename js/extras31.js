@@ -93,6 +93,9 @@ export const ACH = [
   ['sniper', '🎯', 'Adlerauge', 'Treffer aus über 120 m Entfernung.', () => (S().longShot || 0) >= 120],
   ['towns', '🗺️', 'Weltenbummler', 'Besuche alle Orte im Solera County.', () => Object.keys(S().towns || {}).length >= 7],
   ['taxi10', '🚕', 'Taxifahrer', 'Schließe 10 Taxifahrten ab.', () => M().taxiFares >= 10],
+  ['gifts', '🎁', 'Weihnachtsmann', 'Finde alle 24 Geschenke im Winter.', () => (Pl().gifts || []).length >= 24],
+  ['snowball', '❄️', 'Schneeballschlacht', 'Triff 10 Passanten mit Schneebällen.', () => (S().snowHits || 0) >= 10],
+  ['snowman', '⛄', 'Schneemann-Schreck', 'Fahr 5 Schneemänner um.', () => (S().snowmen || 0) >= 5],
   ['harvest', '🌿', 'Grüner Daumen', 'Hilf auf der Farm in den Hügeln.', () => M().done.has('dz1')],
 ];
 let achT = 0;

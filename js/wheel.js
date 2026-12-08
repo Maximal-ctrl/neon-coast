@@ -55,11 +55,11 @@ export class WeaponWheel {
       const w = b.dataset.w, own = this.owned(w);
       b.classList.toggle('lock', !own);
       b.classList.toggle('on', w === this.sel);
-      b.querySelector('.ww-am').textContent = WEAPONS[w].melee ? '' : WEAPONS[w].tool ? (P.boomOn === true ? '♫' : '') : own ? P.ammo[w] : '';
+      b.querySelector('.ww-am').textContent = WEAPONS[w].melee ? '' : WEAPONS[w].snow ? '∞' : WEAPONS[w].tool ? (P.boomOn === true ? '♫' : '') : own ? P.ammo[w] : '';
     });
     const W = WEAPONS[this.sel] || WEAPONS.fists;
     this.el.querySelector('.ww-name').textContent = W.name.toUpperCase();
-    this.el.querySelector('.ww-ammo').textContent = W.melee ? 'Nahkampf' : W.tool ? 'Radio auf der Schulter' : this.owned(this.sel) ? `${P.ammo[this.sel]} Schuss` : 'Nicht im Besitz';
+    this.el.querySelector('.ww-ammo').textContent = W.melee ? 'Nahkampf' : W.snow ? 'Unbegrenzt – nur zum Spaß' : W.tool ? 'Radio auf der Schulter' : this.owned(this.sel) ? `${P.ammo[this.sel]} Schuss` : 'Nicht im Besitz';
     const i = WEAPON_ORDER.indexOf(this.sel), n = WEAPON_ORDER.length;
     this.el.querySelector('.ww-hl').style.transform = `rotate(${(i / n) * 360}deg)`;
   }

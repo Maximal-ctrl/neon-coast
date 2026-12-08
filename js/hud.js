@@ -10,6 +10,7 @@ import { clamp, fmtMoney, fmtTime, lerp } from './utils.js';
 const $ = (id) => document.getElementById(id);
 
 export const ICONS = {
+  snowball: '<svg viewBox="0 0 64 40"><circle cx="32" cy="20" r="15" fill="currentColor"/><circle cx="26" cy="15" r="3" fill="#000" opacity=".18"/><circle cx="37" cy="25" r="4" fill="#000" opacity=".14"/><circle cx="38" cy="13" r="2" fill="#000" opacity=".14"/></svg>',
   boombox: '<svg viewBox="0 0 64 40"><path d="M20 9a12 7 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10" width="56" height="26" rx="4" fill="currentColor"/><circle cx="17" cy="24" r="8" fill="#000" opacity=".55"/><circle cx="47" cy="24" r="8" fill="#000" opacity=".55"/><circle cx="17" cy="24" r="3" fill="currentColor"/><circle cx="47" cy="24" r="3" fill="currentColor"/><rect x="27" y="14" width="10" height="5" rx="1" fill="#000" opacity=".55"/></svg>',
   sniper: '<svg viewBox="0 0 64 40"><path d="M0 15h58v4H40v3h-5l2 12h-6l-2-12h-6l-6 9H9l5-9v-3H0z" fill="currentColor"/><rect x="20" y="8" width="16" height="5" rx="2" fill="currentColor"/><rect x="26" y="12" width="3" height="4" fill="currentColor"/></svg>',
   grenade: '<svg viewBox="0 0 64 40"><ellipse cx="30" cy="24" rx="11" ry="13" fill="currentColor"/><rect x="26" y="6" width="9" height="6" rx="1" fill="currentColor"/><path d="M35 9l9-4v4l-8 3z" fill="currentColor"/><circle cx="44" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
@@ -83,7 +84,7 @@ export class HUD {
   weapon() {
     const P = G.player, w = WEAPONS[P.weapon];
     $('weapon-icon').innerHTML = ICONS[w.icon];
-    $('weapon-ammo').textContent = w.melee ? '' : w.tool ? (P.boomOn === true ? '♫ AN' : 'AUS') : w.throw ? `${P.ammo[P.weapon] || 0}` : P.reloadT > 0 ? 'NACHLADEN …' : `${P.clipOf(P.weapon)} / ${P.ammo[P.weapon] - P.clipOf(P.weapon)}`;
+    $('weapon-ammo').textContent = w.melee ? '' : w.snow ? '∞' : w.tool ? (P.boomOn === true ? '♫ AN' : 'AUS') : w.throw ? `${P.ammo[P.weapon] || 0}` : P.reloadT > 0 ? 'NACHLADEN …' : `${P.clipOf(P.weapon)} / ${P.ammo[P.weapon] - P.clipOf(P.weapon)}`;
     $('weapon-name').textContent = w.name;
   }
   vehicleName(n) { const el = $('veh-name'); el.textContent = n; el.classList.add('show'); this.vehT = 3; }
