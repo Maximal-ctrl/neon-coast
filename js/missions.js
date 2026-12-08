@@ -9,6 +9,7 @@ import { WEAPONS } from './combat.js';
 import { randomLook, OUTFITS, CAR_TYPES } from './models.js';
 import { clamp, rand, dist2, pick, chance } from './utils.js';
 import { MISSIONS3, CONTACTS3, TALK3, registerPois, cpGuide, routePts } from './missions3.js';
+import { MISSIONS_XMAS, CONTACTS_XMAS, registerXmasPois } from './missions-xmas.js';
 import { LOOKOUT } from './terrain.js';
 
 const N = (i, j) => C.nodeId(i, j);
@@ -127,7 +128,7 @@ export class Missions {
 
   init() {
     pickupMeshes();
-    registerPois(G.world);
+    registerPois(G.world); registerXmasPois(G.world);
     const W = G.world, poi = W.pois;
     // Dienste
     this.serviceMarkers = [
@@ -210,16 +211,17 @@ export class Missions {
 
   // ------------------------------------------------------------ Auftrags-Stammbaum
   get story() { return MISSIONS; }
-  get list() { return MISSIONS; }
+  get list() { return G.winter ? MISSIONS : MISSIONS.filter((d) => !d.winter); } // Weihnachtsaufträge nur im Winter
   isDone(id) { return this.done.has(id); }
   isAvailable(def) {
     if (this.done.has(def.id)) return false;
+    if (def.winter && !G.winter) return false;
     if (!def.req.every((r) => this.done.has(r))) return false;
     if (def.needContact && !(G.player.contacts && G.player.contacts.has(def.needContact))) return false;
     return true;
   }
   // sichtbar im Stammbaum: erledigt, verfügbar oder direkt angrenzend (als „???“)
-  isTeased(def) { return this.done.has(def.id) || this.isAvailable(def) || def.req.length === 0 || def.req.some((r) => this.done.has(r)); }
+  isTeased(def) { if (def.winter && !G.winter) return false; return this.done.has(def.id) || this.isAvailable(def) || def.req.length === 0 || def.req.some((r) => this.done.has(r)); }
   giverPos(contact) {
     const C = CONTACT_INFO[contact];
     if (C.inside) return { x: C.inside[0], z: C.inside[1], door: C.door };
@@ -598,7 +600,7 @@ export const CONTACT_INFO = {
   brandt: { name: 'Kapitän Brandt', role: 'Hafenbüro', inside: [1504, 1198], door: 'harbor', col: '#19e6ff', auto: true },
   aurelio: { name: 'Don Aurelio', role: 'Villa · Monte Solera', inside: [1505.5, 1047.4], door: 'villa', col: '#e9d8a6', auto: true },
 };
-Object.assign(CONTACT_INFO, CONTACTS3);
+Object.assign(CONTACT_INFO, CONTACTS3, CONTACTS_XMAS);
 
 // Ped läuft eine Route ab (Schleife)
 function runRoute(p, pts, speed, k = 0) {
@@ -1334,11 +1336,12 @@ const MISSIONS = [
       ], { x: P.x, z: P.z }, val2);
     },
     after(m) {
-      if (m.done.size >= MISSIONS.length) setTimeout(() => G.hud.bigToast('ALLE AUFTRÄGE ERLEDIGT', 'Port Solera gehört dir!'), 9000);
+      if (MISSIONS.every((d) => d.winter || m.done.has(d.id))) setTimeout(() => G.hud.bigToast('ALLE AUFTRÄGE ERLEDIGT', 'Port Solera gehört dir!'), 9000);
     },
   },
   ...NEW_MISSIONS,
   ...MISSIONS3,
+  ...MISSIONS_XMAS,
 ];
 
 // Taxi-Nebenjob

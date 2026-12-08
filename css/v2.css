@@ -537,3 +537,24 @@ body.touch #chute-btn small { display: none; }
 #radio-box .rb-off { min-width: 0; }
 @keyframes rbEq { 0%,100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
 @media (max-width: 600px) { #radio-box .rb { min-width: 0; } #radio-box .rb-l1 b { font-size: 13px !important; } }
+
+/* 4.36 Weihnachtliches Titelbild */
+body.xmas .title-card .logo { position: relative; }
+body.xmas .xm-hat { position: absolute; left: -0.32em; top: -0.42em; width: 0.95em; font-size: clamp(56px, 9vw, 112px); transform: rotate(-16deg); pointer-events: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); z-index: 2; }
+body.xmas .xm-hat svg { width: 100%; height: auto; display: block; }
+body.xmas .xm-badge { display: inline-block; margin: 10px 0 4px; padding: 6px 14px; border-radius: 999px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: linear-gradient(90deg, rgba(214,40,57,.85), rgba(42,157,72,.85)); box-shadow: 0 4px 18px rgba(214,40,57,.35); }
+body.xmas .xm-badge b { font-weight: 700; }
+.xm-lights { position: absolute; top: 7vh; left: 0; right: 0; height: 34px; display: flex; justify-content: space-between; padding: 0 2vw; pointer-events: none; z-index: 3;
+  background: radial-gradient(ellipse 52% 26px at 50% -6px, transparent 96%, rgba(20,30,20,.85) 97%, transparent 100%) repeat-x 0 0 / 5.9% 30px; }
+.xm-lights i { width: 9px; height: 14px; margin-top: 12px; border-radius: 50% 50% 45% 45%; background: var(--c); box-shadow: 0 0 10px 2px var(--c); animation: xmTw 1.85s var(--d) infinite alternate ease-in-out; }
+.xm-lights i:nth-child(odd) { margin-top: 18px; }
+@keyframes xmTw { 0% { opacity: 1; } 70% { opacity: .9; } 100% { opacity: .28; box-shadow: none; } }
+.xm-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.xm-snow i { position: absolute; top: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: rgba(255,255,255,.85); animation: xmFall var(--t) var(--d) linear infinite; }
+@keyframes xmFall { to { transform: translate(var(--x), 105vh); } }
+@media (max-height: 560px) {
+  body.xmas .xm-badge { display: none; }
+  .xm-lights { height: 22px; top: 6vh; }
+  .xm-lights i { width: 6px; height: 9px; margin-top: 8px; }
+  .xm-lights i:nth-child(odd) { margin-top: 12px; }
+}

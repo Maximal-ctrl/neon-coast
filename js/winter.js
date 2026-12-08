@@ -115,6 +115,7 @@ export class Winter {
     this.buildTree();
     this.buildLampStars();
     this.buildSnowmen();
+    this.buildSanta();
     // Schneebälle im Waffenrad
     WEAPONS.snowball.hidden = false;
     if (!WEAPON_ORDER.includes('snowball')) WEAPON_ORDER.splice(WEAPON_ORDER.indexOf('boombox'), 0, 'snowball');
@@ -298,6 +299,126 @@ export class Winter {
     G.audio.click();
   }
 
+  // ---------------------------------------------------------- Fliegender Weihnachtsmann
+  // Rentier als eine Geometrie (Flugpose: Beine nach vorn und hinten gestreckt)
+  reindeerGeo(lead = false) {
+    const b = new GeoBuilder(true), fur = rgb(0x7a5232), dark = rgb(0x4a3220), light = rgb(0xd8c3a5), horn = rgb(0xcfb48a);
+    const M = (x, y, z, rx = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, 0, rz)).setPosition(x, y, z);
+    b.addGeometry(new THREE.CapsuleGeometry(0.32, 1.0, 4, 8).rotateX(Math.PI / 2), M(0, 1.2, 0), fur);
+    b.addGeometry(new THREE.CylinderGeometry(0.14, 0.2, 0.7, 7), M(0, 1.55, 0.62, 0.7), fur);
+    b.addGeometry(new THREE.BoxGeometry(0.24, 0.26, 0.48), M(0, 1.86, 0.92, 0.25), fur);
+    b.addGeometry(new THREE.BoxGeometry(0.2, 0.2, 0.08), M(0, 1.15, -0.72), light);
+    for (const s of [-1, 1]) {
+      b.addGeometry(new THREE.CylinderGeometry(0.035, 0.045, 0.6, 5), M(s * 0.12, 2.22, 0.85, -0.2, s * 0.35), horn);
+      b.addGeometry(new THREE.CylinderGeometry(0.03, 0.035, 0.32, 5), M(s * 0.26, 2.42, 0.98, 0.9, s * 0.3), horn);
+      b.addGeometry(new THREE.CylinderGeometry(0.03, 0.035, 0.28, 5), M(s * 0.3, 2.47, 0.78, -0.6, s * 0.6), horn);
+      b.addGeometry(new THREE.CylinderGeometry(0.06, 0.05, 0.75, 6), M(s * 0.16, 0.95, 0.55, 1.1), dark);
+      b.addGeometry(new THREE.CylinderGeometry(0.06, 0.05, 0.75, 6), M(s * 0.16, 0.95, -0.55, -1.1), dark);
+    }
+    b.addGeometry(new THREE.SphereGeometry(lead ? 0.1 : 0.06, 8, 6), M(0, 1.84, 1.18), lead ? [2.5, 0.15, 0.1] : rgb(0x1a1210));
+    return b.build();
+  }
+  buildSanta() {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.15 });
+    // Schlitten mit Weihnachtsmann und Geschenkesack
+    const b = new GeoBuilder(true), red = rgb(0xc8102e), gold = rgb(0xe8b84a), white = rgb(0xf4f4f4), skin = rgb(0xf1c27d);
+    const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
+    b.box(-0.75, 0.45, -1.2, 0.75, 1.0, 1.1, { col: red });
+    b.box(-0.75, 1.0, -1.2, 0.75, 1.7, -0.75, { col: red });
+    b.box(-0.8, 0.95, -1.25, 0.8, 1.05, 1.15, { col: gold });
+    b.box(-0.8, 1.65, -1.25, 0.8, 1.78, -0.7, { col: gold });
+    b.addGeometry(new THREE.TorusGeometry(0.45, 0.06, 6, 14, Math.PI).rotateY(Math.PI / 2), M(0, 0.95, 1.1, 0, 0, 0), red);
+    for (const s of [-1, 1]) {
+      b.box(s * 0.62 - 0.05, 0.05, -1.4, s * 0.62 + 0.05, 0.13, 1.3, { col: gold });
+      b.addGeometry(new THREE.TorusGeometry(0.35, 0.05, 6, 10, Math.PI / 2).rotateY(Math.PI / 2), M(s * 0.62, 0.45, 1.3, 0, 0, 0), gold);
+      for (const z of [-0.8, 0.6]) b.box(s * 0.62 - 0.04, 0.13, z - 0.04, s * 0.62 + 0.04, 0.45, z + 0.04, { col: gold });
+    }
+    // Weihnachtsmann
+    b.addGeometry(new THREE.CylinderGeometry(0.42, 0.5, 0.9, 10), M(0, 1.45, -0.35), red);
+    b.addGeometry(new THREE.CylinderGeometry(0.51, 0.51, 0.12, 10), M(0, 1.2, -0.35), rgb(0x1a1a1a));
+    b.addGeometry(new THREE.SphereGeometry(0.27, 10, 8), M(0, 2.1, -0.32), skin);
+    b.addGeometry(new THREE.ConeGeometry(0.28, 0.5, 10), M(0, 1.83, -0.18, Math.PI + 0.25), white);
+    b.addGeometry(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 10), M(0, 2.3, -0.32), white);
+    b.addGeometry(new THREE.ConeGeometry(0.27, 0.6, 10), M(0, 2.6, -0.42, -0.5), red);
+    b.addGeometry(new THREE.SphereGeometry(0.1, 8, 6), M(0, 2.8, -0.68), white);
+    for (const s of [-1, 1]) b.addGeometry(new THREE.CylinderGeometry(0.11, 0.1, 0.65, 7), M(s * 0.45, 1.6, 0.0, 1.1, 0, s * 0.2), red);
+    // Sack
+    b.addGeometry(new THREE.SphereGeometry(0.62, 10, 8).scale(1, 1.1, 0.9), M(0.05, 1.65, -0.95), rgb(0x8a5a32));
+    for (const [x, y, z, c] of [[-0.3, 2.3, -0.9, 0x1b9aaa], [0.3, 2.25, -1.05, 0xf4d35e], [0.0, 2.45, -0.75, 0xff4fd8]]) b.box(x - 0.17, y - 0.17, z - 0.17, x + 0.17, y + 0.17, z + 0.17, { col: rgb(c) });
+    g.add(new THREE.Mesh(b.build(), mat));
+    // Rentiere (zwei Paare) mit Zügeln
+    this.deer = [];
+    const deerGeo = this.reindeerGeo(false), leadGeo = this.reindeerGeo(true);
+    const pts = [];
+    [[-0.55, 3.0], [0.55, 3.0], [-0.55, 5.2], [0.55, 5.2]].forEach(([x, z], i) => {
+      const d = new THREE.Mesh(i >= 2 && x < 0 ? leadGeo : deerGeo, mat);
+      d.position.set(x, 0.1, z); d.userData.ph = i * 1.3; g.add(d); this.deer.push(d);
+      pts.push(new THREE.Vector3(x * 0.6, 1.25, 1.0), new THREE.Vector3(x, 1.4, z - 0.5));
+    });
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xe8b84a })));
+    // leuchtende Nase
+    this.noseGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)', 64), color: 0xff3020, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.noseGlow.position.set(-0.55, 1.94, 6.38); this.noseGlow.scale.set(1.6, 1.6, 1); g.add(this.noseGlow);
+    g.scale.setScalar(1.8);
+    g.traverse((o) => { o.frustumCulled = false; });
+    this.scene.add(g);
+    this.santa = g;
+    // Sternenstaub-Spur
+    const TN = 90;
+    this.trailPos = new Float32Array(TN * 3); this.trailCol = new Float32Array(TN * 3); this.trailI = 0; this.trailT = 0;
+    const tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', new THREE.BufferAttribute(this.trailPos, 3));
+    tg.setAttribute('color', new THREE.BufferAttribute(this.trailCol, 3));
+    this.trail = new THREE.Points(tg, new THREE.PointsMaterial({ size: 1.6, map: radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)', 32), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    this.trail.frustumCulled = false;
+    this.scene.add(this.trail);
+    // Flugbahn: Kreis um einen Mittelpunkt (Titelbild/Missionen können ihn verschieben)
+    this.sk = { a: Math.random() * Math.PI * 2, cx: 40, cz: 0, r: 520, y: 95, speed: 30, tcx: 40, tcz: 0, tr: 520, ty: 95 };
+    this.bellT = 0;
+  }
+  // Schlitten über einen Ort kreisen lassen (null = wieder große Runde über der Stadt)
+  santaOrbit(x, z, r = 60, y = 40, snap = false) {
+    const S = this.sk;
+    if (x == null) { S.tcx = 40; S.tcz = 0; S.tr = 520; S.ty = 95; } else { S.tcx = x; S.tcz = z; S.tr = r; S.ty = y; }
+    if (snap) { S.cx = S.tcx; S.cz = S.tcz; S.r = S.tr; S.y = S.ty; }
+  }
+  updateSanta(dt) {
+    const S = this.sk, g = this.santa; if (!g) return;
+    const k = 1 - Math.exp(-dt * 0.35);
+    S.cx += (S.tcx - S.cx) * k; S.cz += (S.tcz - S.cz) * k; S.r += (S.tr - S.r) * k; S.y += (S.ty - S.y) * k;
+    S.a += (S.speed / Math.max(20, S.r)) * dt;
+    const x = S.cx + Math.cos(S.a) * S.r, z = S.cz + Math.sin(S.a) * S.r, y = S.y + Math.sin(this.t * 0.4) * 4 + Math.sin(this.t * 1.7) * 0.6;
+    g.position.set(x, y, z);
+    g.rotation.set(0, Math.atan2(-Math.sin(S.a), Math.cos(S.a)), -0.18); // Flugrichtung (gegen den Uhrzeigersinn) + Schräglage
+    for (const d of this.deer) d.position.y = 0.1 + Math.sin(this.t * 5 + d.userData.ph) * 0.18;
+    this.noseGlow.material.opacity = 0.6 + 0.4 * Math.sin(this.t * 4);
+    // Spur
+    this.trailT -= dt;
+    if (this.trailT <= 0) {
+      this.trailT = 0.04;
+      const i = this.trailI = (this.trailI + 1) % (this.trailPos.length / 3);
+      const bx = x - Math.cos(g.rotation.y) * 0, back = new THREE.Vector3(0, 1.2, -2.4).applyEuler(g.rotation).multiplyScalar(1.8);
+      this.trailPos[i * 3] = bx + back.x + (Math.random() - 0.5) * 0.8; this.trailPos[i * 3 + 1] = y + back.y + (Math.random() - 0.5) * 0.8; this.trailPos[i * 3 + 2] = z + back.z + (Math.random() - 0.5) * 0.8;
+      this.trailCol[i * 3] = 1.0; this.trailCol[i * 3 + 1] = 0.85; this.trailCol[i * 3 + 2] = 0.4;
+      this.trail.geometry.attributes.position.needsUpdate = true;
+    }
+    const f = Math.exp(-dt * 1.6);
+    for (let i = 0; i < this.trailCol.length; i++) this.trailCol[i] *= f;
+    this.trail.geometry.attributes.color.needsUpdate = true;
+    // Schlittenglöckchen in der Nähe
+    const cam = G.camera.position, dd = Math.hypot(x - cam.x, y - cam.y, z - cam.z);
+    this.bellT -= dt;
+    if (dd < 220 && this.bellT <= 0 && G.audio && G.audio.ready && !G.interior) { this.bellT = 0.16 + Math.random() * 0.12; this.bell(Math.min(1, 40 / dd)); }
+  }
+  bell(v) {
+    const A = G.audio, ctx = A.ctx; if (!ctx) return;
+    const t = ctx.currentTime, f = [2349, 2637, 2960][Math.floor(Math.random() * 3)];
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * v, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    g.connect(A.sfx);
+    for (const m of [1, 2.76]) { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * m; o.connect(g); o.start(t); o.stop(t + 0.4); }
+  }
+
   // ---------------------------------------------------------- Geschenke
   spawnGifts() {
     for (const g of this.gifts) if (g.g) G.scene.remove(g.g);
@@ -422,6 +543,7 @@ export class Winter {
         this.treeLights.instanceColor.needsUpdate = true;
       }
     }
+    this.updateSanta(dt);
     if (this.treeStar) { this.treeStar.rotation.y += dt * 0.6; this.starMat.color.setRGB(lerp(1.3, 2.4, n), lerp(1.0, 1.9, n), lerp(0.35, 0.6, n)); }
     // umgefahrene Schneemänner bauen sich wieder auf (außer Sicht)
     for (let i = 0; i < this.snowmen.length; i++) {

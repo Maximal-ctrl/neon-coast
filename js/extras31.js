@@ -75,7 +75,7 @@ export const ACH = [
   ['walk10', '👟', 'Wandersmann', 'Lauf 10 km zu Fuß.', () => S().distanceWalked >= 10000],
   ['m10', '📋', 'Profi', 'Erledige 10 Aufträge.', () => M().done.size >= 10],
   ['m30', '🏅', 'Urgestein', 'Erledige 30 Aufträge.', () => M().done.size >= 30],
-  ['mall', '👑', 'Legende von Port Solera', 'Erledige alle Aufträge.', () => M().done.size >= M().list.length],
+  ['mall', '👑', 'Legende von Port Solera', 'Erledige alle Aufträge.', () => M().list.every((d) => d.winter || M().done.has(d.id))],
   ['shell10', '🐚', 'Muschelsammler', 'Finde 10 Neon-Muscheln.', () => M().shells.size >= 10],
   ['shellall', '💎', 'Strandgutkönig', 'Finde alle Neon-Muscheln.', () => M().shellPos && M().shells.size >= M().shellPos.length],
   ['stunt3', '🛹', 'Stuntman', 'Schaffe 3 Stuntsprünge.', () => Pl().stuntsDone.size >= 3],

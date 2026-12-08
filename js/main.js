@@ -184,6 +184,7 @@ async function boot() {
   setLoad(1, 'Fertig!');
   G.state = 'title';
   setupUI();
+  if (G.winterFx) xmasTitle();
   window.addEventListener('resize', onResize);
   onResize();
   applyTouchLayout();
@@ -193,6 +194,25 @@ async function boot() {
   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
   if (ios && !standalone) $('install-hint').classList.remove('hidden');
   requestAnimationFrame(frame);
+}
+
+// 4.36: Weihnachtliches Titelbild (Lichterkette, Mütze auf dem Logo, Festtags-Banner)
+function xmasTitle() {
+  document.body.classList.add('xmas');
+  const t = $('title'), card = t.querySelector('.title-card'), logo = t.querySelector('.logo');
+  const lights = document.createElement('div'); lights.className = 'xm-lights';
+  lights.innerHTML = Array.from({ length: 34 }, (_, i) => `<i style="--d:${(i % 5) * 0.37}s;--c:${['#ff3b3b', '#ffd23f', '#3be1ff', '#7cff6b', '#ff4fd8'][i % 5]}"></i>`).join('');
+  t.appendChild(lights);
+  const hat = document.createElement('i'); hat.className = 'xm-hat';
+  hat.innerHTML = '<svg viewBox="0 0 100 80"><path d="M8 62 C20 30 48 6 78 14 C70 26 74 40 90 48 L84 60 Z" fill="#d62839"/><path d="M78 14 C74 26 76 38 90 48" fill="none" stroke="#a51c30" stroke-width="3"/><rect x="2" y="56" width="70" height="16" rx="8" fill="#f4f4f4"/><circle cx="90" cy="52" r="9" fill="#f4f4f4"/></svg>';
+  logo.appendChild(hat);
+  const badge = document.createElement('div'); badge.className = 'xm-badge';
+  badge.innerHTML = '🎄 <b>Frohe Weihnachten</b> · Winter-Update';
+  logo.insertAdjacentElement('afterend', badge);
+  const snow = document.createElement('div'); snow.className = 'xm-snow';
+  snow.innerHTML = Array.from({ length: 40 }, () => `<i style="left:${Math.random() * 100}%;--s:${(2 + Math.random() * 4).toFixed(1)}px;--t:${(7 + Math.random() * 9).toFixed(1)}s;--d:-${(Math.random() * 16).toFixed(1)}s;--x:${(Math.random() * 60 - 30).toFixed(0)}px"></i>`).join('');
+  t.insertBefore(snow, t.firstChild);
+  void card;
 }
 
 function pixelRatio(q) {
@@ -693,7 +713,7 @@ function phoneMessages() {
 function phoneJobs() {
   const M = G.missions, all = M.list;
   const byId = Object.fromEntries(all.map((d) => [d.id, d]));
-  const order = ['rosa', 'dex', 'sami', 'val', 'ines', 'brandt', 'aurelio', 'nina', 'marisol', 'paco', 'luna', 'ortiz', 'benito', 'dealer'];
+  const order = ['noel', 'rosa', 'dex', 'sami', 'val', 'ines', 'brandt', 'aurelio', 'nina', 'marisol', 'paco', 'luna', 'ortiz', 'benito', 'dealer'];
   let html = `<div class="jb-sum"><b>${M.done.size}/${all.length}</b><span>Aufträge erledigt</span><i style="--p:${(M.done.size / all.length) * 100}%"></i></div>`;
   html += '<div class="jb-root"><i>🌴</i><b>Port Solera</b><span>Auftrags-Stammbaum</span></div>';
   let hidden = 0;
@@ -1206,7 +1226,7 @@ function autoQuality(dt) {
 
 // PWA: Service Worker
 // Versionsnummer: kleines Update -> 1.01, 1.02 …; großes Update -> 2.0, danach 2.01 …
-export const GAME_VERSION = 'Beta 4.35';
+export const GAME_VERSION = 'Beta 4.36';
 document.getElementById('ver').textContent = 'VERSION ' + GAME_VERSION;
 G.version = GAME_VERSION;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

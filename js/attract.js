@@ -44,8 +44,9 @@ export class Attract {
   next() {
     this.cleanup();
     const pool = ['chase', 'war', 'fly', 'chase', 'war'];
+    if (G.winterFx) pool.push('xmas', 'xmas'); // 4.36: Weihnachtsszene
     let key = this.count >= 2 && Math.random() < 0.14 ? 'crash' : pick(pool.filter((k) => k !== this.last));
-    if (!this.count) key = 'chase';
+    if (!this.count) key = G.winterFx ? 'xmas' : 'chase';
     this.count++; this.last = key; this.t = 0;
     this.scene = this['scene_' + key]();
     if (!this.scene) this.scene = this.scene_orbit();
@@ -58,12 +59,31 @@ export class Attract {
     for (const m of this.meshes) { m.parent && m.parent.remove(m); }
     for (const d of this.debris) d.m.parent && d.m.parent.remove(d.m);
     this.objs = []; this.peds = []; this.meshes = []; this.debris = [];
+    if (G.winterFx) G.winterFx.santaOrbit(null);
   }
   car(v) { if (v) { v.persistent = true; this.objs.push(v); } return v; }
 
   // ------------------------------------------------------------ Szene: Kamerafahrt (Rückfall)
   scene_orbit() {
     return { len: 14, caption: 'PORT SOLERA', update: (dt) => { const a = G.time * 0.035, r = 260; this.camP.set(Math.cos(a) * r + 60, 75, Math.sin(a) * r); this.camL.set(40, 25, 0); }, focus: () => ({ x: 40, z: 0 }) };
+  }
+  // ------------------------------------------------------------ Szene: Weihnachten auf der Plaza (4.36)
+  scene_xmas() {
+    const W = G.winterFx, pl = G.world.pois.plaza;
+    if (!W || !pl || !W.santa) return null;
+    W.santaOrbit(pl.x, pl.z, 55, 34, true);
+    G.timeOfDay = 18.6 + Math.random() * 2.5; // Dämmerung/Abend: Lichter an
+    G.player.x = pl.x; G.player.z = pl.z;
+    const gy = G.world.groundHeight(pl.x, pl.z), a0 = Math.random() * Math.PI * 2;
+    return {
+      len: 18, caption: 'FROHE WEIHNACHTEN · PLAZA VIEJA', fov: 55, camK: 2, lookK: 2.5,
+      update: () => {
+        const a = a0 + this.t * 0.08, r = 17.5 - this.t * 0.08, s = W.santa.position, k = 0.3;
+        this.camP.set(pl.x + Math.cos(a) * r, gy + 3.2 + this.t * 0.12, pl.z + Math.sin(a) * r);
+        this.camL.set(pl.x + (s.x - pl.x) * k, gy + 8 + (s.y - gy - 8) * k, pl.z + (s.z - pl.z) * k);
+      },
+      focus: () => ({ x: pl.x, z: pl.z }),
+    };
   }
   // ------------------------------------------------------------ Szene: Verfolgungsjagd
   scene_chase() {
